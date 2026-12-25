@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'capture_business_code_rule.dart';
 import 'capture_controller.dart';
@@ -149,29 +149,25 @@ class DioCaptureViewerOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Overlay(
-      initialEntries: [
-        OverlayEntry(
-          builder: (overlayContext) => Stack(
-            children: [
-              child,
-              DioCaptureViewer(
-                controller: controller,
-                store: store,
-                label: label,
-                host: host,
-                baseUrl: baseUrl,
-                onSettingsTap: onSettingsTap,
-                onCloseTap: onCloseTap,
-                toast: toast,
-                exportHandler: exportHandler,
-                actionContext: context,
-                confirmClose: confirmClose,
-              ),
-            ],
+    return Overlay.wrap(
+      child: Stack(
+        children: [
+          child,
+          DioCaptureViewer(
+            controller: controller,
+            store: store,
+            label: label,
+            host: host,
+            baseUrl: baseUrl,
+            onSettingsTap: onSettingsTap,
+            onCloseTap: onCloseTap,
+            toast: toast,
+            exportHandler: exportHandler,
+            actionContext: context,
+            confirmClose: confirmClose,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -991,7 +987,7 @@ class _StatText extends StatelessWidget {
   }
 }
 
-class _EntryList extends StatelessWidget {
+class _EntryList extends StatefulWidget {
   const _EntryList({
     required this.store,
     required this.toast,
@@ -1003,7 +999,44 @@ class _EntryList extends StatelessWidget {
   final List<CaptureBusinessCodeRule> businessCodeRules;
 
   @override
+  State<_EntryList> createState() => _EntryListState();
+}
+
+class _EntryListState extends State<_EntryList> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController();
+    _syncSearchFilter();
+  }
+
+  @override
+  void didUpdateWidget(covariant _EntryList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncSearchFilter();
+  }
+
+  void _syncSearchFilter() {
+    final filter = widget.store.searchFilter;
+    if (_searchController.text != filter) {
+      _searchController.value = TextEditingValue(
+        text: filter,
+        selection: TextSelection.collapsed(offset: filter.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final store = widget.store;
     final theme = CaptureTheme(context);
     final entries = store.filteredEntries;
 
@@ -1024,14 +1057,7 @@ class _EntryList extends StatelessWidget {
                   height: 30,
                   child: Center(
                     child: TextField(
-                      controller: TextEditingController.fromValue(
-                        TextEditingValue(
-                          text: store.searchFilter,
-                          selection: TextSelection.collapsed(
-                            offset: store.searchFilter.length,
-                          ),
-                        ),
-                      ),
+                      controller: _searchController,
                       onChanged: store.setSearchFilter,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.brandAccent,
@@ -1061,7 +1087,7 @@ class _EntryList extends StatelessWidget {
                 InkWell(
                   onTap: () {
                     store.clearSearchFilter();
-                    _showToast(context, toast, 'Search filter cleared');
+                    _showToast(context, widget.toast, 'Search filter cleared');
                   },
                   splashColor: Colors.transparent,
                   highlightColor: Colors.transparent,
@@ -1096,7 +1122,7 @@ class _EntryList extends StatelessWidget {
                     return _EntryTile(
                       entry: entry,
                       selected: store.selectedEntry?.id == entry.id,
-                      businessCodeRules: businessCodeRules,
+                      businessCodeRules: widget.businessCodeRules,
                       onTap: () => store.selectEntry(entry),
                     );
                   },

@@ -1,3 +1,15 @@
+## 1.0.1
+
+* Require Dart 3.13.3 and Flutter 3.47, and migrate Material widgets to
+  `material_ui`. Host apps should use `material_ui` for their Material app and
+  theme as well.
+* Keep the request filter controller across refreshes and dispose it when the
+  panel closes. Apply updated overlay settings when the host app rebuilds.
+* Release cached entries on store disposal, stop retaining deleted capture IDs,
+  and skip eviction scans when appending stream messages.
+* Update dependencies in the example app, enable built-in Kotlin with Android
+  Gradle Plugin 9.1, and set the iOS deployment target to 15.
+
 ## 1.0.0
 
 * Added a responsive desktop viewer layout with a single-row header, request

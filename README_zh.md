@@ -30,7 +30,9 @@ dependencies:
 flutter pub get
 ```
 
-本包要求 Dart `>=3.11.5`、Flutter `>=3.29.0`，并使用 Dio `>=5.0.0 <6.0.0`。
+1.0.1 需要 Dart `^3.13.3`、Flutter `>=3.47.0` 和 Dio `>=5.0.0 <6.0.0`。
+请在宿主应用中直接依赖 `material_ui`，并从 `package:material_ui/material_ui.dart`
+导入 `MaterialApp`、主题和 Material 组件。
 
 ## 功能特性
 
@@ -65,7 +67,7 @@ flutter pub get
 ```dart
 import 'package:dio/dio.dart';
 import 'package:dio_capture_viewer/dio_capture_viewer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const apiHost = 'https://api.example.com';
 

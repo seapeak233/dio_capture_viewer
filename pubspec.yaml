@@ -1,6 +1,6 @@
 name: dio_capture_viewer
 description: A lightweight in-app Dio request capture viewer with a floating Flutter UI for debug and QA builds.
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/seapeak233/dio_capture_viewer
 topics:
   - dio
@@ -10,13 +10,14 @@ topics:
   - flutter
 
 environment:
-  sdk: ^3.11.5
-  flutter: ">=3.29.0"
+  sdk: ^3.13.3
+  flutter: ">=3.47.0"
 
 dependencies:
   dio: ">=5.0.0 <6.0.0"
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

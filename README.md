@@ -33,7 +33,10 @@ Then fetch packages:
 flutter pub get
 ```
 
-The package requires Dart `>=3.11.5`, Flutter `>=3.29.0`, and Dio `>=5.0.0 <6.0.0`.
+Version 1.0.1 requires Dart `^3.13.3`, Flutter `>=3.47.0`, and Dio
+`>=5.0.0 <6.0.0`. Add `material_ui` as a direct dependency in the host app and
+use `package:material_ui/material_ui.dart` for its `MaterialApp`, themes, and
+Material widgets.
 
 ## Features
 
@@ -74,7 +77,7 @@ place the overlay above your app content.
 ```dart
 import 'package:dio/dio.dart';
 import 'package:dio_capture_viewer/dio_capture_viewer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const apiHost = 'https://api.example.com';
 

@@ -1,6 +1,6 @@
 import 'dart:async' show FutureOr, Timer, unawaited;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'capture_entry.dart';
 
@@ -73,19 +73,16 @@ class CaptureStore extends ChangeNotifier {
   static const Duration defaultStreamNotifyInterval = Duration(seconds: 2);
 
   CaptureStore({
-    CapturePreferences? preferences,
+    this._preferences,
     bool enabled = false,
     int maxCacheSize = defaultMaxCacheSize,
-    Duration streamNotifyInterval = defaultStreamNotifyInterval,
-  }) : _preferences = preferences,
-       _isEnabled = enabled,
-       _maxCacheSize = maxCacheSize.clamp(minCacheSize, maxCacheSizeLimit),
-       _streamNotifyInterval = streamNotifyInterval;
+    this._streamNotifyInterval = defaultStreamNotifyInterval,
+  }) : _isEnabled = enabled,
+       _maxCacheSize = maxCacheSize.clamp(minCacheSize, maxCacheSizeLimit);
 
   final CapturePreferences? _preferences;
   final Duration _streamNotifyInterval;
   final List<CaptureEntry> _entries = <CaptureEntry>[];
-  final Set<String> _deletedEntryIds = <String>{};
   Timer? _streamNotifyTimer;
   int _streamSequence = 0;
 
@@ -127,6 +124,9 @@ class CaptureStore extends ChangeNotifier {
   @override
   void dispose() {
     _cancelStreamNotifyTimer();
+    _isEnabled = false;
+    _entries.clear();
+    _selectedEntry = null;
     super.dispose();
   }
 
@@ -232,7 +232,6 @@ class CaptureStore extends ChangeNotifier {
     if (!isCaptureEnabled) {
       return;
     }
-    _deletedEntryIds.remove(entry.id);
     _entries.insert(0, entry);
     _cleanupEntries();
     notifyListeners();
@@ -269,14 +268,12 @@ class CaptureStore extends ChangeNotifier {
 
   void clearEntries() {
     _cancelStreamNotifyTimer();
-    _deletedEntryIds.addAll(_entries.map((entry) => entry.id));
     _entries.clear();
     _selectedEntry = null;
     notifyListeners();
   }
 
   void deleteEntry(String id) {
-    _deletedEntryIds.add(id);
     final index = _entries.indexWhere((entry) => entry.id == id);
     if (index == -1) {
       return;
@@ -420,7 +417,7 @@ class CaptureStore extends ChangeNotifier {
     required Object? data,
     String? label,
   }) {
-    if (!isCaptureEnabled || _deletedEntryIds.contains(id)) {
+    if (!isCaptureEnabled) {
       return;
     }
 
@@ -442,7 +439,7 @@ class CaptureStore extends ChangeNotifier {
         ),
       ],
     );
-    _replaceEntry(index, updated, notify: false);
+    _replaceEntry(index, updated);
     _scheduleStreamNotify();
   }
 
@@ -479,7 +476,7 @@ class CaptureStore extends ChangeNotifier {
     Object? data,
     String? errorMessage,
   }) {
-    if (!isCaptureEnabled || _deletedEntryIds.contains(id)) {
+    if (!isCaptureEnabled) {
       return;
     }
 
@@ -506,16 +503,14 @@ class CaptureStore extends ChangeNotifier {
     );
     _cancelStreamNotifyTimer();
     _replaceEntry(index, updated);
+    _cleanupEntries();
+    notifyListeners();
   }
 
-  void _replaceEntry(int index, CaptureEntry entry, {bool notify = true}) {
+  void _replaceEntry(int index, CaptureEntry entry) {
     _entries[index] = entry;
     if (_selectedEntry?.id == entry.id) {
       _selectedEntry = entry;
-    }
-    _cleanupEntries();
-    if (notify) {
-      notifyListeners();
     }
   }
 

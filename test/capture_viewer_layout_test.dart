@@ -1,6 +1,6 @@
 import 'package:dio_capture_viewer/dio_capture_viewer.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Future<DioCaptureViewerController> pumpViewer(
@@ -78,6 +78,70 @@ void main() {
       find.byKey(const ValueKey('dio-capture-desktop-layout')),
       findsNothing,
     );
+  });
+
+  testWidgets('preserves filter selection across capture updates', (
+    tester,
+  ) async {
+    final controller = await pumpViewer(tester, 840);
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'example');
+    final search = tester.widget<TextField>(field).controller!;
+    search.selection = const TextSelection(baseOffset: 1, extentOffset: 4);
+
+    controller.store.addEntry(
+      CaptureEntry(
+        id: 'filter-refresh',
+        method: 'GET',
+        url: 'https://example.com/data',
+        timestamp: DateTime(2026),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.widget<TextField>(field).controller, same(search));
+    expect(
+      search.selection,
+      const TextSelection(baseOffset: 1, extentOffset: 4),
+    );
+
+    controller.store.clearSearchFilter();
+    await tester.pumpAndSettle();
+    expect(search.text, isEmpty);
+  });
+
+  testWidgets('updates the overlay when the host swaps its controller', (
+    tester,
+  ) async {
+    final first = DioCaptureViewerController.init(showPanel: true);
+    final second = DioCaptureViewerController.init(showPanel: true);
+    addTearDown(first.store.dispose);
+    addTearDown(second.store.dispose);
+
+    Widget app(DioCaptureViewerController controller, String label) {
+      return MaterialApp(
+        home: DioCaptureViewerOverlay(
+          controller: controller,
+          label: label,
+          child: Text('Host for $label'),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(app(first, 'First viewer'));
+    await tester.pump();
+    expect(find.text('First viewer'), findsOneWidget);
+
+    await tester.pumpWidget(app(second, 'Second viewer'));
+    await tester.pump();
+    expect(find.text('First viewer'), findsNothing);
+    expect(find.text('Second viewer'), findsOneWidget);
+    expect(find.text('Host for Second viewer'), findsOneWidget);
+    first.store.hidePanel();
+    await tester.pump();
+    expect(find.text('Second viewer'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('marks active SSE and WebSocket entries as continuing', (

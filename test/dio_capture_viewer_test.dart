@@ -368,6 +368,27 @@ void main() {
     expect(notifications, afterStart + 2);
   });
 
+  testWidgets('disposing clears captured data and cancels stream refreshes', (
+    tester,
+  ) async {
+    final store = CaptureStore(enabled: true);
+    final session = store.startStreamCapture(
+      protocol: CaptureProtocol.sse,
+      url: 'https://example.com/events',
+    );
+    store.selectEntry(store.entries.single);
+    session.addEvent('before disposal');
+
+    store.dispose();
+    session.addEvent('after disposal');
+    session.close();
+    await tester.pump(CaptureStore.defaultStreamNotifyInterval);
+
+    expect(store.entries, isEmpty);
+    expect(store.selectedEntry, isNull);
+    expect(store.isCaptureEnabled, isFalse);
+  });
+
   test('controller passes stream notify interval to owned store', () {
     final controller = DioCaptureViewerController.init(
       enabled: true,

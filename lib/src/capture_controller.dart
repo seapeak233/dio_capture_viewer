@@ -1,30 +1,37 @@
 import 'dart:async' show FutureOr;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'capture_business_code_rule.dart';
 import 'capture_interceptor.dart';
 import 'capture_log_exporter.dart';
 import 'capture_store.dart';
 
-typedef CaptureViewerAction =
-    FutureOr<void> Function(BuildContext context, CaptureStore store);
+typedef CaptureViewerAction = FutureOr<void> Function(
+  BuildContext context,
+  CaptureStore store,
+);
 
-typedef CaptureViewerCloseHandler =
-    FutureOr<bool> Function(BuildContext context, CaptureStore store);
+typedef CaptureViewerCloseHandler = FutureOr<bool> Function(
+  BuildContext context,
+  CaptureStore store,
+);
 
-typedef CaptureViewerToast =
-    void Function(BuildContext context, String message);
+typedef CaptureViewerToast = void Function(
+  BuildContext context,
+  String message,
+);
 
-typedef CaptureExportStart =
-    FutureOr<void> Function(BuildContext context, CaptureStore store);
+typedef CaptureExportStart = FutureOr<void> Function(
+  BuildContext context,
+  CaptureStore store,
+);
 
-typedef CaptureExportEnd =
-    FutureOr<void> Function(
-      BuildContext context,
-      CaptureStore store,
-      CaptureExportFile file,
-    );
+typedef CaptureExportEnd = FutureOr<void> Function(
+  BuildContext context,
+  CaptureStore store,
+  CaptureExportFile file,
+);
 
 /// Optional export callbacks for app-owned loading and file saving behavior.
 class CaptureExportHandler {

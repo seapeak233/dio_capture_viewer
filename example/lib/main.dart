@@ -6,7 +6,7 @@ import 'package:dio_capture_viewer/dio_capture_viewer.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:toastification/toastification.dart';
 
@@ -436,9 +436,8 @@ class _ExampleHomePageState extends State<ExampleHomePage> {
           const SizedBox(height: 24),
           Text(
             'Last response',
-            style: Theme.of(
-              context,
-            ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           DecoratedBox(

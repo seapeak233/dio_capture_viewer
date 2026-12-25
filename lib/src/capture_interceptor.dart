@@ -8,12 +8,15 @@ import 'capture_store.dart';
 const _captureRequestIdKey = 'dioCaptureViewerRequestId';
 const _captureStopwatchKey = 'dioCaptureViewerStopwatch';
 
-typedef CaptureLogger =
-    void Function(Object error, StackTrace stackTrace, String message);
+typedef CaptureLogger = void Function(
+  Object error,
+  StackTrace stackTrace,
+  String message,
+);
 
 /// Captures Dio traffic and sends it to a [CaptureStore].
 class CaptureInterceptor extends Interceptor {
-  CaptureInterceptor(this._store, {CaptureLogger? logger}) : _logger = logger;
+  CaptureInterceptor(this._store, {this._logger});
 
   final CaptureStore _store;
   final CaptureLogger? _logger;
